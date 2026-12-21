@@ -24,6 +24,7 @@
   "devDependencies": {
     "@iconify/utils": "3.1.7",
     "@nuxt/eslint-config": "1.17.0",
+    "@types/node": "24.19.5",
     "@vitejs/plugin-vue": "6.0.11",
     "eslint": "10.15.0",
     "typescript": "6.0.3",

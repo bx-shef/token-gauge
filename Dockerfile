@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG VITE_METRIKA_ID=109399587
+ENV VITE_METRIKA_ID=$VITE_METRIKA_ID
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine
