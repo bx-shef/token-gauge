@@ -21,7 +21,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: docker build -t token-gauge:ci .
+        env:
+          VITE_METRIKA_ID: ${{ vars.VITE_METRIKA_ID }}
+      - run: docker build --build-arg "VITE_METRIKA_ID=$VITE_METRIKA_ID" -t token-gauge:ci .
+        env:
+          VITE_METRIKA_ID: ${{ vars.VITE_METRIKA_ID }}
   publish:
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -43,6 +47,7 @@ jobs:
         with:
           context: .
           push: true
+          build-args: VITE_METRIKA_ID=${{ vars.VITE_METRIKA_ID }}
           tags: |
             ghcr.io/bx-shef/token-gauge:latest
             ghcr.io/bx-shef/token-gauge:${{ github.sha }}

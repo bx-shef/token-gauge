@@ -9,5 +9,19 @@ export const starterIcons = {
   code: 'bx24:outline-developer-resources',
   shield: 'bx24:outline-shield-checked',
   chevron: 'bx24:outline-chevron-down-l',
-  arrow: 'bx24:outline-arrow-right-l'
+  arrow: 'bx24:outline-arrow-right-l',
+  contact: 'bx24:outline-contact-details',
+  book: 'bx24:main-open-book',
+  ui: 'bx24:outline-theme',
+  sdk: 'bx24:common-service-code',
+  rest: 'bx24:solid-developer-resources',
+  receipt: 'bx24:outline-receipt',
+  close: 'bx24:outline-cross-l',
+  copy: 'bx24:outline-copy',
+  check: 'bx24:outline-check-l',
+  phone: 'bx24:solid-phone-up',
+  mail: 'bx24:outline-mail',
+  telegram: 'bx24:social-telegram',
+  calendar: 'bx24:outline-calendar',
+  download: 'bx24:outline-download'
 } as const

@@ -48,6 +48,10 @@
 body { background: var(--g-bg); color: var(--g-text); }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; font-size: 1.1rem; }
 .brand-mark { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .65rem; background: var(--g-pale); color: var(--g-accent); font-size: 1.4rem; }
+.token-header [data-slot="container"] { max-width: 1180px; padding-inline: 1.5rem; }
+.token-header [data-slot="right"] { gap: .35rem; }
+.header-label { white-space: nowrap; }
+.install-help { display: grid; gap: .75rem; line-height: 1.5; }
 .dashboard { max-width: 1180px; margin: auto; padding: 2.5rem 1.5rem 1rem; }
 .hero { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 1rem 0 2.25rem; }
 .eyebrow { font-size: .8rem; font-weight: 700; color: var(--g-accent); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .75rem; }
@@ -96,6 +100,9 @@ h1 { font-size: clamp(2.3rem, 5vw, 3.65rem); font-weight: 750; line-height: 1.1;
 .storage-alert { padding: .75rem; background: var(--g-pale); margin-bottom: 1rem; border-radius: .5rem; }
 .page-footer { display: flex; justify-content: center; align-items: center; gap: .4rem; color: var(--g-secondary); font-size: .8rem; padding: 2rem 0; }
 @media (max-width: 600px) {
+  .token-header [data-slot="container"] { padding-inline: .85rem; gap: .35rem; }
+  .token-header [data-slot="right"] { gap: .15rem; }
+  .token-header .header-label { display: none; }
   .dashboard { padding: 1.1rem .85rem 0; }
   .hero { flex-direction: column; align-items: stretch; padding-bottom: 1rem; }
   .today { display: grid; gap: .2rem; padding: .8rem 1rem; }
