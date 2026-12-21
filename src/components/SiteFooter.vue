@@ -22,7 +22,7 @@ const year = new Date().getFullYear()
         </div>
         <div>
           <h3>Сайт</h3>
-          <p><a href="https://cowork.bx-shef.by/toolsai">shef.toolsai — свой AI в коробке →</a></p>
+          <p><a href="https://offer.bx-shef.by/">Заказать доработку</a></p>
           <p><button type="button" @click="emit('install')">Установить приложение</button></p>
           <p><a href="https://github.com/bx-shef/token-gauge/commits/main/">Что нового</a> · <a href="https://raw.githubusercontent.com/bx-shef/token-gauge/main/README.md">Markdown-версия</a> · <a href="/llms.txt">llms.txt</a></p>
           <p><a href="https://github.com/bx-shef/token-gauge">Исходный код</a> · <a href="https://github.com/bx-shef/token-gauge/blob/main/LICENSE">Лицензия</a></p>
