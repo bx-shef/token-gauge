@@ -11,14 +11,12 @@ const now = ref(new Date())
 const name = ref('')
 const editId = ref<string | null>(null)
 const formOpen = ref(false)
-const nameField = ref<HTMLInputElement | null>(null)
+const deleteOpen = ref(false)
+const accountToDelete = ref<Account | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
 
 const weekday = computed(() => new Intl.DateTimeFormat('ru-RU', { weekday: 'long' }).format(now.value))
 const date = computed(() => new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(now.value))
-const average = computed(() => accounts.value.length
-  ? Math.round(accounts.value.reduce((sum, account) => sum + remaining(account.day), 0) / accounts.value.length)
-  : 0)
 
 function load() {
   try {
@@ -57,13 +55,10 @@ function openForm(account?: Account) {
   editId.value = account?.id ?? null
   name.value = account?.name ?? ''
   formOpen.value = true
-  requestAnimationFrame(() => nameField.value?.focus())
 }
 
 function closeForm() {
   formOpen.value = false
-  editId.value = null
-  name.value = ''
 }
 
 function submit() {
@@ -84,11 +79,16 @@ function setDay(account: Account, day: number) {
   save()
 }
 
-function remove(account: Account) {
-  if (!window.confirm(`Удалить аккаунт «${account.name}»?`)) return
-  accounts.value = accounts.value.filter(item => item.id !== account.id)
-  if (editId.value === account.id) closeForm()
+function requestRemove(account: Account) {
+  accountToDelete.value = account
+  deleteOpen.value = true
+}
+
+function confirmRemove() {
+  if (!accountToDelete.value) return
+  accounts.value = accounts.value.filter(item => item.id !== accountToDelete.value?.id)
   save()
+  deleteOpen.value = false
 }
 </script>
 
@@ -102,8 +102,8 @@ function remove(account: Account) {
         </a>
       </template>
       <template #right>
-        <B24ColorModeButton />
-        <B24Button :icon="starterIcons.github" color="air-tertiary-no-accent" aria-label="GitHub" to="https://github.com/bx-shef/token-gauge" target="_blank" />
+        <B24ColorModeButton label="Тема" />
+        <B24Button :icon="starterIcons.github" :b24ui="{ leadingIcon: 'size-[17px]' }" color="air-tertiary-no-accent" aria-label="GitHub" to="https://github.com/bx-shef/token-gauge" target="_blank" />
       </template>
     </B24Header>
 
@@ -111,22 +111,16 @@ function remove(account: Account) {
       <main class="dashboard">
         <section class="hero">
           <div>
-            <p class="eyebrow">Недельный бюджет · ChatGPT</p>
+            <p class="eyebrow">Недельный бюджет</p>
             <h1>Сколько оставить<br>на конец дня?</h1>
             <p class="hero-description">Распределяйте лимит равномерно — по {{ DAILY_BUDGET }}% в день.</p>
           </div>
           <div class="today">
             <span class="today-label">Сегодня</span>
-            <strong>{{ weekday }}</strong>
-            <span>{{ date }}</span>
+            <strong>{{ date }}</strong>
+            <span class="weekday">{{ weekday }}</span>
           </div>
         </section>
-
-        <div class="overview">
-          <div><span>Аккаунты</span><strong>{{ accounts.length }}</strong></div>
-          <div><span>Средний остаток</span><strong>{{ accounts.length ? average + '%' : '—' }}</strong></div>
-          <div><span>Дневной бюджет</span><strong>{{ DAILY_BUDGET }}<small>%</small></strong></div>
-        </div>
 
         <section class="account-section" aria-labelledby="account-heading">
           <div class="section-header">
@@ -134,19 +128,10 @@ function remove(account: Account) {
               <h2 id="account-heading">Мои аккаунты</h2>
               <p>У каждого аккаунта свой семидневный цикл.</p>
             </div>
-            <B24Button color="air-primary" size="lg" @click="openForm()">+ Добавить аккаунт</B24Button>
+            <B24Button color="air-secondary-no-accent" size="md" @click="openForm()">+ Добавить аккаунт</B24Button>
           </div>
 
           <p v-if="storageError" role="alert" class="storage-alert">Хранилище браузера недоступно. Изменения могут не сохраниться после перезагрузки.</p>
-
-          <form v-if="formOpen" class="account-form" @submit.prevent="submit">
-            <label for="account-name">{{ editId ? 'Переименовать аккаунт' : 'Название аккаунта' }}</label>
-            <div class="form-controls">
-              <input id="account-name" ref="nameField" v-model="name" type="text" placeholder="Например, Рабочий ChatGPT" maxlength="80" required @keydown.esc="closeForm">
-              <B24Button type="submit" :disabled="!name.trim()" color="air-primary">{{ editId ? 'Сохранить' : 'Добавить' }}</B24Button>
-              <B24Button type="button" color="air-secondary-no-accent" @click="closeForm">Отмена</B24Button>
-            </div>
-          </form>
 
           <div v-if="accounts.length" class="account-grid">
             <article v-for="account in accounts" :key="account.id" class="account-card">
@@ -163,7 +148,7 @@ function remove(account: Account) {
               </div>
               <B24Progress :model-value="remaining(account.day)" color="air-primary" aria-label="Остаток лимита" />
               <div class="cycle" aria-label="Дни цикла">
-                <div v-for="day in DAYS" :key="day" :class="['cycle-day', { passed: day < account.day, current: day === account.day }]">
+                <div v-for="day in DAYS" :key="day" :class="['cycle-day', { passed: day < account.day, current: day === account.day }]" :aria-label="`День ${day}, ${remaining(day)}%, ${day < account.day ? 'пройден' : day === account.day ? 'текущий' : 'предстоит'}`" :aria-current="day === account.day ? 'step' : undefined">
                   <span>{{ day }}</span><small>{{ remaining(day) }}%</small>
                 </div>
               </div>
@@ -173,7 +158,7 @@ function remove(account: Account) {
               </div>
               <footer class="card-footer">
                 <button type="button" @click="openForm(account)">Переименовать</button>
-                <button type="button" @click="remove(account)">Удалить</button>
+                <button type="button" @click="requestRemove(account)">Удалить</button>
               </footer>
             </article>
           </div>
@@ -181,11 +166,38 @@ function remove(account: Account) {
             <div class="empty-icon"><Icon :icon="starterIcons.apps" /></div>
             <h3>Добавьте первый аккаунт</h3>
             <p>Первый день начинается с остатка 86%.</p>
-            <B24Button color="air-primary" @click="openForm()">Добавить аккаунт</B24Button>
+            <B24Button color="air-secondary-no-accent" @click="openForm()">Добавить аккаунт</B24Button>
           </div>
         </section>
         <footer class="page-footer"><Icon :icon="starterIcons.shield" /> Данные сохраняются в этом браузере.</footer>
       </main>
     </B24Main>
+
+    <B24Modal v-model:open="formOpen" :title="editId ? 'Переименовать аккаунт' : 'Добавить аккаунт'" :b24ui="{ content: 'max-w-[440px]' }">
+      <template #body>
+        <form id="account-form" class="modal-form" @submit.prevent="submit">
+          <label for="account-name">Название аккаунта</label>
+          <B24Input id="account-name" v-model="name" class="w-full" placeholder="Например, Рабочий" maxlength="80" required autofocus />
+        </form>
+      </template>
+      <template #footer>
+        <div class="modal-actions">
+          <B24Button type="button" color="air-secondary-no-accent" @click="closeForm">Отмена</B24Button>
+          <B24Button type="submit" form="account-form" :disabled="!name.trim()" color="air-primary">{{ editId ? 'Сохранить' : 'Добавить' }}</B24Button>
+        </div>
+      </template>
+    </B24Modal>
+
+    <B24Modal v-model:open="deleteOpen" title="Удалить аккаунт?" :b24ui="{ content: 'max-w-[440px]' }">
+      <template #body>
+        <p class="delete-message">Вы действительно хотите удалить аккаунт <strong>«{{ accountToDelete?.name }}»</strong>? Данные его цикла будут удалены.</p>
+      </template>
+      <template #footer>
+        <div class="modal-actions">
+          <B24Button color="air-secondary-no-accent" @click="deleteOpen = false">Отмена</B24Button>
+          <B24Button color="air-primary-alert" @click="confirmRemove">Удалить</B24Button>
+        </div>
+      </template>
+    </B24Modal>
   </B24App>
 </template>
