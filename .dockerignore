@@ -1,0 +1,6 @@
+node_modules
+dist
+.git
+.npm-cache
+components.d.ts
+auto-imports.d.ts

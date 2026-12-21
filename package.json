@@ -1,0 +1,36 @@
+{
+  "name": "token-gauge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@bxshefby/b24ui-nuxt": "3.1.0",
+    "@bxshefby/icons-json": "0.7.1",
+    "@iconify/vue": "5.0.5",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.46",
+    "vue-router": "5.5.1"
+  },
+  "devDependencies": {
+    "@iconify/utils": "3.1.7",
+    "@nuxt/eslint-config": "1.17.0",
+    "@vitejs/plugin-vue": "6.0.11",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vue-tsc": "3.3.11"
+  },
+  "overrides": {
+    "@bxshefby/icons-json": "$@bxshefby/icons-json"
+  }
+}
