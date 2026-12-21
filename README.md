@@ -24,8 +24,8 @@ npm run build
 ## Деплой
 
 GitHub Actions проверяет сборку и публикует Docker-образ в GHCR после обновления main.
-Для первого развёртывания нужен публичный образ GHCR и существующая сеть proxy-net
-с nginx-proxy, acme-companion и Watchtower.
+Для первого развёртывания нужен доступный образ GHCR и существующая сеть proxy-net
+с общим nginx и Watchtower.
 
 ```sh
 mkdir -p /home/bitrix/token-gauge.bx-shef.by
@@ -36,3 +36,16 @@ docker compose -f docker-compose.prod.yml up -d
 
 DNS домена должен указывать на сервер. После выпуска сертификата приложение
 доступно по адресу https://token-gauge.bx-shef.by/.
+
+На текущем сервере `ai.bx-shef.by` используется статический прокси
+`/home/bitrix/b24-proxy`. Конфигурация домена находится в
+`conf.d/token-gauge.conf` и проксирует запросы на `token-gauge:8080`
+через Docker DNS. Сертификат Let's Encrypt выпускается certbot с общим
+webroot `b24-ui_html` и хранится в томе `b24-ui_certs`.
+Домен входит в список `DOMAINS` существующего скрипта `renew-certs.sh`.
+
+Последующие обновления образа подхватывает Watchtower.
+
+## Замечания к шаблону
+
+[Протокол наблюдений по Starter и библиотекам](docs/template-feedback.md).
