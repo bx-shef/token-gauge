@@ -167,7 +167,7 @@ function confirmRemove() {
         </B24DropdownMenu>
         <B24ColorModeButton :label="dark ? 'Тёмная' : 'Светлая'" class="theme-toggle" :b24ui="{ label: 'header-label' }" />
         <B24Button :icon="starterIcons.contact" color="air-tertiary-no-accent" aria-label="Визитка" title="Визитка" @click="contactOpen = true" />
-        <B24Button :icon="starterIcons.github" :b24ui="{ leadingIcon: 'size-[17px]' }" color="air-tertiary-no-accent" aria-label="GitHub" to="https://github.com/bx-shef/token-gauge" target="_blank" />
+        <B24Button :icon="starterIcons.github" color="air-tertiary-no-accent" aria-label="GitHub" to="https://github.com/bx-shef/token-gauge" target="_blank" />
       </template>
     </B24Header>
 
